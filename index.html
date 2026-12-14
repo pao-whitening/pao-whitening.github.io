@@ -21,6 +21,9 @@ fieldset.q{border:0;padding:0;margin:18px 0 0}
 fieldset.q legend{font-size:14px;margin-bottom:4px;padding:0}
 fieldset.q .ck{margin:6px 0}
 .req{color:#c0392b}
+.qh{font-size:13px;font-weight:bold;color:#4a6b80;margin:12px 0 2px}
+fieldset.q .ck.sub{margin-left:18px}
+#infBox{display:none;margin:4px 0 8px 18px}
 button{display:block;width:100%;font-size:16px;padding:14px;margin-top:20px;border:0;border-radius:8px;background:#c4a46c;color:#fff;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6}
 button.sub{background:#a3bccb;padding:10px;margin-top:6px;font-size:14px}
@@ -69,12 +72,19 @@ function render(d){
     '<label>生年月日<input name="birth" type="date" max="' + new Date().toISOString().slice(0,10) + '"></label>' +
     '<label>ご署名（フルネームをご入力ください）<input name="sign" autocomplete="name"></label>' +
     '<fieldset class="q"><legend>PAOを何で知りましたか？<span class="req">＊</span><br><small>※複数回答可</small></legend>';
-  d.opts.concat(["その他"]).forEach(function(o){ h += '<label class="ck"><input type="checkbox" name="src" value="' + esc(o) + '"> ' + esc(o) + '</label>'; });
+  d.opts.forEach(function(o){
+    if (o.h) { h += '<div class="qh">' + esc(o.h) + '</div>'; return; }
+    h += '<label class="ck' + (o.sub ? ' sub' : '') + '"><input type="checkbox" name="src" value="' + esc(o.v) + '"' + (o.inf ? ' id="infCk"' : '') + '> ' + esc(o.l || o.v) + '</label>';
+    if (o.inf) h += '<div id="infBox"><input name="infText" placeholder="どなたの投稿ですか？（任意）"></div>';
+  });
+  h += '<label class="ck"><input type="checkbox" name="src" value="その他"> その他</label>';
   h += '<input name="srcText" placeholder="その他の方はご記入ください"></fieldset>' +
     '<button id="btn" type="submit">同意して提出する</button><p id="msg"></p></form>';
   box.innerHTML = h;
 
   var f = document.getElementById("f"), b = document.getElementById("btn"), m = document.getElementById("msg");
+  var infCk = document.getElementById("infCk"), infBox = document.getElementById("infBox");
+  if (infCk && infBox) infCk.onchange = function(){ infBox.style.display = infCk.checked ? "block" : "none"; if (infCk.checked) f.infText.focus(); };
   document.getElementById("zipbtn").onclick = function(){
     var z = f.zip.value.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^0-9]/g,"");
     if (z.length !== 7) { m.textContent = "郵便番号は7桁でご入力ください。"; return; }
@@ -87,11 +97,12 @@ function render(d){
     e.preventDefault();
     var o = {r:R, t:T};
     ["zip","addr","tel","birth","sign","srcText"].forEach(function(k){ o[k] = f[k].value; });
+    o.infText = f.infText ? f.infText.value : "";
     o.c1 = f.c1.checked; o.c2 = f.c2.checked; o.c3 = f.c3.checked;
     o.src = Array.prototype.map.call(f.querySelectorAll("input[name=src]:checked"), function(x){return x.value;}).join("、");
     if (!(o.c1 && o.c2 && o.c3)) { m.textContent = "3つの同意項目すべてにチェックを入れてください。"; return false; }
     if (!o.zip.trim() || !o.addr.trim() || !o.tel.trim() || !o.birth || !o.sign.trim()) { m.textContent = "未入力の項目があります。"; return false; }
-    if (!o.src && !o.srcText.trim()) { m.textContent = "「PAOを何で知りましたか？」を1つ以上お選びください。"; return false; }
+    if (!o.src && !o.srcText.trim() && !o.infText.trim()) { m.textContent = "「PAOを何で知りましたか？」を1つ以上お選びください。"; return false; }
     b.disabled = true; b.textContent = "送信中…"; m.textContent = "";
     fetch(API, {method:"POST", credentials:"omit", redirect:"follow", body: JSON.stringify(o)})
       .then(function(r){ return r.json(); })
