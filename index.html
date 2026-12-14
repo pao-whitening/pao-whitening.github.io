@@ -58,7 +58,8 @@ function done(name){
 function render(d){
   if (d.state === "done") return done(d.name);
   if (d.state !== "form") { box.innerHTML = '<p>' + esc(d.msg || "ページを表示できませんでした。") + '</p><p><a href="'+LINE+'">PAO公式LINE</a></p>'; return; }
-  var h = '<p class="lead">' + esc(d.name) + ' 様<br>ご来店日時：' + esc(d.visit) + '</p>' +
+  var h = d.walkin ? '<p>ご来店ありがとうございます。以下の内容をご確認のうえ、ご提出をお願いいたします。</p>' :
+    '<p class="lead">' + esc(d.name) + ' 様<br>ご来店日時：' + esc(d.visit) + '</p>' +
     '<p>ご来店前に、以下の内容をご確認のうえ、ご提出をお願いいたします。</p>';
   d.texts.forEach(function(t){ h += '<details><summary>' + esc(t[0]) + '（タップで表示）</summary><div class="doc">' + esc(t[1]) + '</div></details>'; });
   h += '<form id="f" novalidate>' +
@@ -70,7 +71,7 @@ function render(d){
     '<label>ご住所<input name="addr" autocomplete="street-address"></label>' +
     '<label>お電話番号<input name="tel" type="tel" inputmode="tel" autocomplete="tel"></label>' +
     '<label>生年月日<input name="birth" type="date" max="' + new Date().toISOString().slice(0,10) + '"></label>' +
-    '<label>ご署名（フルネームをご入力ください）<input name="sign" autocomplete="name"></label>' +
+    '<label>ご署名（' + (d.walkin ? 'ご予約時のお名前をフルネームで' : 'フルネームをご入力ください') + '）<input name="sign" autocomplete="name"></label>' +
     '<fieldset class="q"><legend>PAOを何で知りましたか？<span class="req">＊</span><br><small>※複数回答可</small></legend>';
   d.opts.forEach(function(o){
     if (o.h) { h += '<div class="qh">' + esc(o.h) + '</div>'; return; }
@@ -115,8 +116,7 @@ function render(d){
   };
 }
 
-if (!R || !T) box.innerHTML = '<p>ページのアドレスが正しくありません。案内メールのリンクから開き直してください。</p>';
-else get({api:"form", r:R, t:T}).then(render).catch(fail);
+get({api:"form", r:R, t:T}).then(render).catch(fail);
 </script>
 </body>
 </html>
