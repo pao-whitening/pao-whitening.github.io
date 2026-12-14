@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>同意書｜セルフホワイトニングPAO</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;margin:0;background:#f4f5f5;color:#333;line-height:1.7}
+#main{max-width:560px;margin:0 auto;padding:20px 16px 40px;background:#fff;min-height:100vh;box-sizing:border-box}
+h1{font-size:18px;text-align:center;color:#6b7c86;margin:8px 0 16px}
+.lead{background:#eef3f6;padding:10px 12px;border-radius:8px}
+details{border:1px solid #dde3e6;border-radius:8px;margin:8px 0;padding:8px 12px}
+summary{cursor:pointer;font-weight:bold;color:#4a6b80}
+.doc{white-space:pre-wrap;font-size:13px;max-height:50vh;overflow:auto;margin-top:8px}
+form label{display:block;margin:14px 0 4px;font-size:14px}
+form input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid #ccd5da;border-radius:6px;margin-top:4px;background:#fff;color:#333;-webkit-appearance:none;appearance:none;min-height:44px}
+.ck{background:#fafafa;padding:8px;border-radius:6px}
+.ck input{transform:scale(1.3);margin-right:8px}
+fieldset.q{border:0;padding:0;margin:18px 0 0}
+fieldset.q legend{font-size:14px;margin-bottom:4px;padding:0}
+fieldset.q .ck{margin:6px 0}
+.req{color:#c0392b}
+button{display:block;width:100%;font-size:16px;padding:14px;margin-top:20px;border:0;border-radius:8px;background:#c4a46c;color:#fff;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+button.sub{background:#a3bccb;padding:10px;margin-top:6px;font-size:14px}
+#msg{color:#c0392b}
+.center{text-align:center;color:#888;padding:40px 0}
+</style>
+</head>
+<body>
+<div id="main">
+<h1>セルフホワイトニングPAO<br>ご利用前の同意書</h1>
+<div id="body"><p class="center">読み込み中…</p></div>
+</div>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbz7fIWQ2eInU2ZJK4NVkgZIkTMF2bhC6t7G_igPEca1FTI4WWNmf8SO8Idnr7GyfYpa/exec";
+var LINE = "https://lin.ee/6SFy5XN";
+var qs = new URLSearchParams(location.search);
+var R = qs.get("r") || "", T = qs.get("t") || "";
+var box = document.getElementById("body");
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function get(params){
+  var u = API + "?" + new URLSearchParams(params).toString();
+  return fetch(u, {credentials:"omit", redirect:"follow"}).then(function(r){return r.json();});
+}
+function fail(){
+  box.innerHTML = '<p>ページを読み込めませんでした。通信環境をご確認のうえ、ページを再読み込みしてください。</p><p>解決しない場合は <a href="'+LINE+'">PAO公式LINE</a> へお問い合わせください。</p>';
+}
+function done(name){
+  box.innerHTML = '<p>' + esc(name) + ' 様の同意書は提出済みです。ありがとうございます。</p><p>暗証番号はご来店15分前にメールでお届けします。</p>';
+}
+
+function render(d){
+  if (d.state === "done") return done(d.name);
+  if (d.state !== "form") { box.innerHTML = '<p>' + esc(d.msg || "ページを表示できませんでした。") + '</p><p><a href="'+LINE+'">PAO公式LINE</a></p>'; return; }
+  var h = '<p class="lead">' + esc(d.name) + ' 様<br>ご来店日時：' + esc(d.visit) + '</p>' +
+    '<p>ご来店前に、以下の内容をご確認のうえ、ご提出をお願いいたします。</p>';
+  d.texts.forEach(function(t){ h += '<details><summary>' + esc(t[0]) + '（タップで表示）</summary><div class="doc">' + esc(t[1]) + '</div></details>'; });
+  h += '<form id="f" novalidate>' +
+    '<label class="ck"><input type="checkbox" name="c1"> 利用規約の内容に同意します。</label>' +
+    '<label class="ck"><input type="checkbox" name="c2"> 個人情報の取扱いの内容に同意します。</label>' +
+    '<label class="ck"><input type="checkbox" name="c3"> 同意書の内容に同意します（第3条の「利用をお断りする方」に該当しません）。</label>' +
+    '<label>郵便番号<input name="zip" inputmode="numeric" autocomplete="postal-code" placeholder="6500004"></label>' +
+    '<button type="button" class="sub" id="zipbtn">郵便番号から住所を入力</button>' +
+    '<label>ご住所<input name="addr" autocomplete="street-address"></label>' +
+    '<label>お電話番号<input name="tel" type="tel" inputmode="tel" autocomplete="tel"></label>' +
+    '<label>生年月日<input name="birth" type="date" max="' + new Date().toISOString().slice(0,10) + '"></label>' +
+    '<label>ご署名（フルネームをご入力ください）<input name="sign" autocomplete="name"></label>' +
+    '<fieldset class="q"><legend>PAOを何で知りましたか？<span class="req">＊</span><br><small>※複数回答可</small></legend>';
+  d.opts.concat(["その他"]).forEach(function(o){ h += '<label class="ck"><input type="checkbox" name="src" value="' + esc(o) + '"> ' + esc(o) + '</label>'; });
+  h += '<input name="srcText" placeholder="その他の方はご記入ください"></fieldset>' +
+    '<button id="btn" type="submit">同意して提出する</button><p id="msg"></p></form>';
+  box.innerHTML = h;
+
+  var f = document.getElementById("f"), b = document.getElementById("btn"), m = document.getElementById("msg");
+  document.getElementById("zipbtn").onclick = function(){
+    var z = f.zip.value.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^0-9]/g,"");
+    if (z.length !== 7) { m.textContent = "郵便番号は7桁でご入力ください。"; return; }
+    m.textContent = "";
+    get({api:"zip", zip:z}).then(function(a){
+      if (a && a.addr) { f.addr.value = a.addr; f.addr.focus(); } else { m.textContent = "住所が見つかりませんでした。直接ご入力ください。"; }
+    }).catch(function(){ m.textContent = "住所を取得できませんでした。直接ご入力ください。"; });
+  };
+  f.onsubmit = function(e){
+    e.preventDefault();
+    var o = {r:R, t:T};
+    ["zip","addr","tel","birth","sign","srcText"].forEach(function(k){ o[k] = f[k].value; });
+    o.c1 = f.c1.checked; o.c2 = f.c2.checked; o.c3 = f.c3.checked;
+    o.src = Array.prototype.map.call(f.querySelectorAll("input[name=src]:checked"), function(x){return x.value;}).join("、");
+    if (!(o.c1 && o.c2 && o.c3)) { m.textContent = "3つの同意項目すべてにチェックを入れてください。"; return false; }
+    if (!o.zip.trim() || !o.addr.trim() || !o.tel.trim() || !o.birth || !o.sign.trim()) { m.textContent = "未入力の項目があります。"; return false; }
+    if (!o.src && !o.srcText.trim()) { m.textContent = "「PAOを何で知りましたか？」を1つ以上お選びください。"; return false; }
+    b.disabled = true; b.textContent = "送信中…"; m.textContent = "";
+    fetch(API, {method:"POST", credentials:"omit", redirect:"follow", body: JSON.stringify(o)})
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (res.ok) { box.innerHTML = "<p><b>ご提出ありがとうございました。</b></p><p>" + esc(res.msg) + "</p>"; window.scrollTo(0,0); }
+        else { m.textContent = res.msg; b.disabled = false; b.textContent = "同意して提出する"; }
+      })
+      .catch(function(){ m.textContent = "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。"; b.disabled = false; b.textContent = "同意して提出する"; });
+    return false;
+  };
+}
+
+if (!R || !T) box.innerHTML = '<p>ページのアドレスが正しくありません。案内メールのリンクから開き直してください。</p>';
+else get({api:"form", r:R, t:T}).then(render).catch(fail);
+</script>
+</body>
+</html>
